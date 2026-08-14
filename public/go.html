@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menghubungkan ke WhatsApp...</title>
+  
+  <!-- Premium Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '__FB_PIXEL_ID__');
+    fbq('track', 'PageView');
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=__FB_PIXEL_ID__&ev=PageView&noscript=1"/>
+  </noscript>
+  <!-- End Meta Pixel Code -->
+
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --accent-color: #10b981;
+      --accent-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 3rem 2rem;
+      border-radius: 24px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    .spinner {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 2rem;
+    }
+
+    .spinner-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 4px solid transparent;
+      border-top-color: var(--accent-color);
+      border-radius: 50%;
+      animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    }
+
+    .spinner-ring-inner {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      border: 4px solid transparent;
+      border-top-color: #34d399;
+      border-radius: 50%;
+      animation: spin-reverse 1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.025em;
+    }
+
+    p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 2rem;
+    }
+
+    .fallback-btn {
+      display: inline-block;
+      width: 100%;
+      padding: 0.875rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent-gradient);
+      border: none;
+      border-radius: 12px;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      opacity: 0;
+      animation: fadeInBtn 0.4s ease-out 1.5s forwards;
+    }
+
+    .fallback-btn:hover {
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .fallback-btn:active {
+      transform: translateY(1px);
+    }
+
+    noscript .fallback-btn {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes spin-reverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeInBtn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="spinner">
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring-inner"></div>
+    </div>
+    <h1>Menghubungkan...</h1>
+    <p>Mohon tunggu sebentar, kami sedang menyiapkan ruang obrolan WhatsApp Anda.</p>
+
+    <!-- JS Fallback Button (always shown for noscript, shown via delay in JS) -->
+    <noscript>
+      <a href="https://wa.me/__DEFAULT_WHATSAPP_PHONE__" class="fallback-btn" id="noscript-link">Hubungkan Manual</a>
+    </noscript>
+    
+    <a href="#" class="fallback-btn" id="js-fallback-link" style="display: none;">Hubungkan Manual</a>
+  </div>
+
+  <script>
+    // Config injected at request time by the server (non-sensitive)
+    const CONFIG = {
+      defaultPhone: '__DEFAULT_WHATSAPP_PHONE__'
+    };
+
+    // Helper to get cookies
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return null;
+    }
+
+    // Helper to extract UTM parameters and query variables
+    function getQueryParams() {
+      const params = new URLSearchParams(window.location.search);
+      let rawPhone = params.get('phone') || CONFIG.defaultPhone;
+      // Sanitize to only allow digits and leading plus sign
+      let cleanPhone = rawPhone.replace(/[^\d+]/g, '');
+      
+      return {
+        fbclid: params.get('fbclid'),
+        utmSource: params.get('utm_source'),
+        utmMedium: params.get('utm_medium'),
+        utmCampaign: params.get('utm_campaign'),
+        phone: cleanPhone
+      };
+    }
+
+    async function handleAttributionAndRedirect() {
+      const params = getQueryParams();
+      const phone = params.phone;
+      
+      // Fallback destination links
+      const fallbackWaLink = `https://wa.me/${phone}`;
+      
+      // Setup the fallback buttons in case auto redirect fails/is slow
+      const jsLinkBtn = document.getElementById('js-fallback-link');
+      jsLinkBtn.href = fallbackWaLink;
+      
+      // Show fallback button after 1.5 seconds in case the connection is slow
+      setTimeout(() => {
+        jsLinkBtn.style.display = 'inline-block';
+      }, 1500);
+
+      // Extract cookies
+      const fbp = getCookie('_fbp');
+      const fbc = getCookie('_fbc') || (params.fbclid ? `fb.1.${Date.now()}.${params.fbclid}` : null);
+
+      // Fail-open redirect executor
+      let redirected = false;
+      function redirect(waUrl) {
+        if (redirected) return;
+        redirected = true;
+        window.location.replace(waUrl);
+      }
+
+      // Prepare timeout controller (2.5 seconds maximum client threshold)
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => {
+        console.warn('Attribution request timed out. Proceeding fail-open.');
+        controller.abort();
+        redirect(fallbackWaLink);
+      }, 2500);
+
+      try {
+        const payload = {
+          fbclid: params.fbclid,
+          fbp: fbp,
+          fbc: fbc,
+          landingUrl: document.referrer || window.location.href,
+          utmSource: params.utmSource,
+          utmMedium: params.utmMedium,
+          utmCampaign: params.utmCampaign,
+          phone: phone
+        };
+
+        // Call our own secure backend proxy endpoint (no client-side API key exposure)
+        const response = await fetch('/api/track', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data && data.trackingCode) {
+            const trackingText = `Promo[${data.trackingCode}]`;
+            const redirectUrl = `https://wa.me/${phone}?text=${encodeURIComponent(trackingText)}`;
+            redirect(redirectUrl);
+            return;
+          }
+        }
+        
+        // Response not OK or failOpen returned
+        console.warn('Attribution endpoint returned fail-open. Proceeding to WhatsApp.');
+        redirect(fallbackWaLink);
+
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (err.name === 'AbortError') {
+          return;
+        }
+        console.error('Network or internal error during attribution. Proceeding fail-open:', err);
+        redirect(fallbackWaLink);
+      }
+    }
+
+    // Run redirection logic on page load
+    window.addEventListener('DOMContentLoaded', handleAttributionAndRedirect);
+  </script>
+</body>
+</html>
