@@ -12,6 +12,7 @@
 
   <!-- Meta Pixel Code -->
   <script>
+    var pvEventId = 'pv_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
     !function(f,b,e,v,n,t,s)
     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -20,13 +21,14 @@
     t.src=v;s=b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '__FB_PIXEL_ID__');
-    fbq('track', 'PageView');
+    fbq('init', '__FB_PIXEL_ID__', { country: 'id' });
+    fbq('track', 'PageView', {}, { eventID: pvEventId });
   </script>
   <noscript>
     <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=__FB_PIXEL_ID__&ev=PageView&noscript=1"/>
   </noscript>
   <!-- End Meta Pixel Code -->
+  <script src="/assets/clientParamBuilder.bundle.js"></script>
 
   <style>
     :root {
@@ -197,24 +199,61 @@
 
     // Helper to get cookies
     function getCookie(name) {
-      const value = `; ${document.cookie}`;
-      const parts = value.split(`; ${name}=`);
-      if (parts.length === 2) return parts.pop().split(';').shift();
-      return null;
+      try {
+        const match = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+        return match ? decodeURIComponent(match[2]) : null;
+      } catch (_) {
+        return null;
+      }
     }
 
-    // Helper to extract UTM parameters and query variables
+    // Helper to set cookies with standard 90-day expiry & Lax policy
+    function setCookie(name, value, days) {
+      try {
+        const d = new Date();
+        d.setTime(d.getTime() + (days || 90) * 24 * 60 * 60 * 1000);
+        const expires = '; expires=' + d.toUTCString();
+        document.cookie = name + '=' + encodeURIComponent(value) + expires + '; path=/; SameSite=Lax';
+      } catch (_) {}
+    }
+
+    // Initialize Meta Client Parameter Builder for first-party cookie enrichment
+    if (typeof window.clientParamBuilder !== 'undefined') {
+      try {
+        const getIpFn = function() {
+          return fetch('https://api64.ipify.org')
+            .then(function(res) { return res.text(); })
+            .catch(function() { return ''; });
+        };
+        window.clientParamBuilder.processAndCollectAllParams(window.location.href, getIpFn)
+          .catch(function() {});
+      } catch (e) {}
+    }
+
+    // Helper to extract full UTM parameters, click IDs, and query variables
     function getQueryParams() {
       const params = new URLSearchParams(window.location.search);
       let rawPhone = params.get('phone') || CONFIG.defaultPhone;
       // Sanitize to only allow digits and leading plus sign
       let cleanPhone = rawPhone.replace(/[^\d+]/g, '');
       
+      const fbclid = params.get('fbclid');
+
+      // Auto-set first-party _fbc cookie if fbclid exists
+      if (fbclid && !getCookie('_fbc')) {
+        const fbcValue = `fb.1.${Date.now()}.${fbclid}`;
+        setCookie('_fbc', fbcValue, 90);
+      }
+      
       return {
-        fbclid: params.get('fbclid'),
+        fbclid: fbclid,
         utmSource: params.get('utm_source'),
         utmMedium: params.get('utm_medium'),
         utmCampaign: params.get('utm_campaign'),
+        utmContent: params.get('utm_content'),
+        utmTerm: params.get('utm_term'),
+        utmId: params.get('utm_id'),
+        tenantId: params.get('tenant_id') || params.get('tenantId') || params.get('slug'),
         phone: cleanPhone
       };
     }
@@ -235,9 +274,14 @@
         jsLinkBtn.style.display = 'inline-block';
       }, 1500);
 
-      // Extract cookies
-      const fbp = getCookie('_fbp');
-      const fbc = getCookie('_fbc') || (params.fbclid ? `fb.1.${Date.now()}.${params.fbclid}` : null);
+      // Extract cookies (Meta ClientParamBuilder or native cookies)
+      const fbp = (typeof window.clientParamBuilder !== 'undefined' && window.clientParamBuilder.getFbp)
+        ? (window.clientParamBuilder.getFbp() || getCookie('_fbp'))
+        : getCookie('_fbp');
+
+      const fbc = (typeof window.clientParamBuilder !== 'undefined' && window.clientParamBuilder.getFbc)
+        ? (window.clientParamBuilder.getFbc() || getCookie('_fbc'))
+        : (getCookie('_fbc') || (params.fbclid ? `fb.1.${Date.now()}.${params.fbclid}` : null));
 
       // Fail-open redirect executor
       let redirected = false;
@@ -257,13 +301,19 @@
 
       try {
         const payload = {
+          eventID: typeof pvEventId !== 'undefined' ? pvEventId : null,
           fbclid: params.fbclid,
           fbp: fbp,
           fbc: fbc,
-          landingUrl: document.referrer || window.location.href,
+          landingUrl: window.location.href,
+          referrer: document.referrer || null,
           utmSource: params.utmSource,
           utmMedium: params.utmMedium,
           utmCampaign: params.utmCampaign,
+          utmContent: params.utmContent,
+          utmTerm: params.utmTerm,
+          utmId: params.utmId,
+          tenantId: params.tenantId,
           phone: phone
         };
 

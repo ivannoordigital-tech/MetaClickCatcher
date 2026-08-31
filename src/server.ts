@@ -82,21 +82,53 @@ fastify.get('/go', (request, reply) => {
   }
 });
 
+// Expose static assets (Meta clientParamBuilder, etc.)
+fastify.get<{ Params: { filename: string } }>('/assets/:filename', async (request, reply) => {
+  const { filename } = request.params;
+  if (!/^[a-zA-Z0-9._-]+$/.test(filename)) {
+    return reply.status(400).send({ error: 'Invalid filename' });
+  }
+
+  try {
+    const filePath = path.join(__dirname, '../public/assets', filename);
+    if (!fs.existsSync(filePath)) {
+      return reply.status(404).send({ error: 'Asset not found' });
+    }
+
+    const content = await fs.promises.readFile(filePath);
+    if (filename.endsWith('.js')) {
+      reply.type('application/javascript');
+    } else if (filename.endsWith('.css')) {
+      reply.type('text/css');
+    }
+    return reply.status(200).send(content);
+  } catch (err) {
+    request.log.error(err, 'Failed to serve static asset');
+    return reply.status(500).send({ error: 'Failed to read asset' });
+  }
+});
+
 // Backend Proxy Route for secure tracking click attribution
 interface TrackRequestBody {
   fbclid?: string | null;
   fbp?: string | null;
   fbc?: string | null;
   landingUrl?: string | null;
+  referrer?: string | null;
+  eventID?: string | null;
   utmSource?: string | null;
   utmMedium?: string | null;
   utmCampaign?: string | null;
+  utmContent?: string | null;
+  utmTerm?: string | null;
+  utmId?: string | null;
   phone?: string | null;
+  tenantId?: string | null;
 }
 
 fastify.post<{ Body: TrackRequestBody }>('/api/track', async (request, reply) => {
   const payload = request.body || {};
-  request.log.info({ phone: payload.phone, fbclid: payload.fbclid }, 'Received tracking attribution request');
+  request.log.info({ phone: payload.phone, fbclid: payload.fbclid, eventID: payload.eventID }, 'Received tracking attribution request');
 
   // If tracking API credentials are missing on server, immediately respond with fail-open
   if (!trackingApiBaseUrl || !trackingApiKey) {
@@ -109,13 +141,30 @@ fastify.post<{ Body: TrackRequestBody }>('/api/track', async (request, reply) =>
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2000);
 
+    // Extract client IP and User-Agent from incoming request to preserve EMQ
+    const clientIp = (request.headers['x-forwarded-for'] as string) || request.ip || '';
+    const userAgent = request.headers['user-agent'] || '';
+    const incomingCookies = request.headers['cookie'] || '';
+
+    const upstreamHeaders: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'X-Tracking-Api-Key': trackingApiKey,
+    };
+
+    if (clientIp) {
+      upstreamHeaders['X-Forwarded-For'] = clientIp;
+    }
+    if (userAgent) {
+      upstreamHeaders['User-Agent'] = userAgent;
+    }
+    if (incomingCookies) {
+      upstreamHeaders['Cookie'] = incomingCookies;
+    }
+
     const upstreamUrl = `${trackingApiBaseUrl}/api/tracking/click`;
     const response = await fetch(upstreamUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Tracking-Api-Key': trackingApiKey,
-      },
+      headers: upstreamHeaders,
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
